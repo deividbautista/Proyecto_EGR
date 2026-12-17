@@ -1,5 +1,5 @@
-from pick import pick
 import random 
+import interfaz
 
 class Jugador: 
     def __init__ (self, nombre, entidades_equip, tipo):
@@ -81,7 +81,7 @@ class Entidad:
                 dano_calculado =int (fuerza * cant/100)
                 objetivo.recibir_dano(dano_calculado)
                 # log de prueba para registrar el daño
-                return f"Causaste todo este daño :O: {cant}"
+                return f"Causaste todo este daño: {dano_calculado}"
             elif movimiento.get("tipo") == "Rep_Vida":
                 self.curar(cant)
                 return f"Te curaste: {cant} puntos de salud"
@@ -92,7 +92,7 @@ class Entidad:
             else:
                 print("Ocurrio un error en la validacion del tipo de ataque")  
         else:
-            return("Estamina insuficiente")
+            return False
     #-----------------------------------------------------------------------------------------
     
     # Metodo para consultar el estado de los puntos de salud de la entidad.
@@ -139,67 +139,60 @@ computador = Jugador(nombre=("CPU_1"), entidades_equip=[muñeco_de_pruebas], tip
 def jugando(jugador_1, jugador_2):
     
     alertas = ""
-    alerta2 = ""
-    alerta3 = jugador_1.en_partida
-    
+     
     turnos =[jugador_1, jugador_2]
     select_turno = random.choice([0,1])
     
-    while jugador_1.en_partida == True and jugador_2.en_partida == True :
-        
-        estado_combate = (
-            f"TÚ: {jugador_1.nombre_jugador}\n"
-            f"----------------------------------\n"
-            f"Entidad: {jugador_1.equipo[0].nombre}\n"
-            f"TAMOS VIVOS MI GENTE\nPH: {jugador_1.equipo[0].salud}/{jugador_1.equipo[0].ph} \n"
-            f"PES: {jugador_1.equipo[0].estamina}/{jugador_1.equipo[0].pes} \n"
-            f"----------------------------------\n"
-            #---------------------------------------------------
-            f"ENEMIGO: {jugador_2.equipo[0].nombre}\n"
-            f"CONTINUA CON VIDA\nPH: {jugador_2.equipo[0].salud}/{jugador_2.equipo[0].ph} \n"
-            f"PES: {jugador_2.equipo[0].estamina}/{jugador_2.equipo[0].pes} \n"
-            f"{alertas}\n"
-            f"{alerta2}\n"
-            f"{alerta3}"
-        )
-        
-        atacante = turnos[select_turno]
-        oponente = turnos[1-select_turno]
-        
-        if turnos[select_turno].tipo == "natural":
+    with interfaz.pantalla_completa():
+        while jugador_1.en_partida == True and jugador_2.en_partida == True :
             
-            # Lista de nombnre de los ataques para poder utilizar los valores que guarde el select de pick
-            nombres_movimientos = list(atacante.equipo[0].movimientos_equipados.keys())
+            # muestra en una interfaz con rich los datos de los jugadores
+            interfaz.dibujar_pantalla(jugador_1, jugador_2, alertas)
             
-            # ciclo for que recorre la lista de atques con sus respectivas caracteristicas
-            opciones = [
-                f"{mov} : {info["tipo"]} : {info["cant"]} / gasta {info["estamina"]} PES"
-                for mov, info in atacante.equipo[0].movimientos_equipados.items()
-            ]
+            # se define el turno del atacante y el oponente durante el turno debido a una desicion random en una posicion en la lista turnos que guarda tanto a jugador 1 como a jugador 2
+            atacante = turnos[select_turno]
+            oponente = turnos[1-select_turno]
             
-            # Sintaxis para el uso del select, en el que le pasamos las opciones con el for anterior, le pasamos el titilo y finalemte deifnimos el indicador que queremos usar.
-            _, select = pick(opciones, estado_combate, indicator="=>")
+            # print(estado_combate)
+            
+            if turnos[select_turno].tipo == "natural":
                 
-            # designamos la variable movimiento en turno sea igual al valor numerico del select, osea la posicion del argumento que se utiliza dentro de la lista de los ataques para indicar su nombre
-            movimiento_en_turno = nombres_movimientos[select]
-            atq_seleccionado = atacante.equipo[0].movimientos_equipados.get(movimiento_en_turno)
-
-            # finalmente en la siguiente linea de codigo, llamamos tanto el metodo de ejecutar movimiento como guardamos lo que retorna este metodo en las alertas para imprimirlas en pantalla
-            alertas= atacante.equipo[0].ejecutar_movimiento(atq_seleccionado, oponente.equipo[0])
+                ## pendiente el sistema de combate desarrollar que el menu tambien seleccione el objetivo al cual quiere realizar su ataque
+                
+                movimiento_en_turno = interfaz.mostrar_ataques(atacante.equipo[0].movimientos_equipados)
+                    
+                # # designamos la variable movimiento en turno sea igual al valor numerico del select, osea la posicion del argumento que se utiliza dentro de la lista de los ataques para indicar su nombre
+                # movimiento_en_turno = nombres_movimientos[select]
+                atq_seleccionado = atacante.equipo[0].movimientos_equipados.get(movimiento_en_turno)
+                
+                ## las alertas deberian manejarse solo con los estados o en cuyo caso con las cantidades de daño calculado para pode rhacer alertas personalizadas
+                ## queda PENDIENTE
+                # finalmente en la siguiente linea de codigo, llamamos tanto el metodo de ejecutar movimiento como guardamos lo que retorna este metodo en las alertas para imprimirlas en pantalla
+                alertas= atacante.equipo[0].ejecutar_movimiento(atq_seleccionado, oponente.equipo[0])
+                if alertas == False:
+                    select_turno = select_turno
+                    alertas = ("Estamina insuficiente...")
+                elif alertas != False:
+                    # Alterna los turnos 
+                    select_turno = 1 - select_turno
+                
+                
+                
+            elif turnos[select_turno].tipo == "artificial":
+                interfaz.pausa_activa()
+                nombres_movimientos = list(atacante.equipo[0].movimientos_equipados.keys())
+                if atacante.equipo[0].estamina >= 30:
+                    atq_seleccionado = atacante.equipo[0].movimientos_equipados.get(nombres_movimientos[0])
+                    atacante.equipo[0].ejecutar_movimiento(atq_seleccionado, oponente.equipo[0])
+                    alertas= "Te causaron daño"
+                else:
+                    atq_seleccionado = atacante.equipo[0].movimientos_equipados.get(nombres_movimientos[1])
+                    atacante.equipo[0].ejecutar_movimiento(atq_seleccionado, oponente.equipo[0])
+                    alertas= "El enemigo ha recargado"
+                # Alterna los turnos 
+                select_turno = 1 - select_turno
             
-        elif turnos[select_turno].tipo == "artificial":
-            nombres_movimientos = list(atacante.equipo[0].movimientos_equipados.keys())
-            if atacante.equipo[0].estamina >= 30:
-                atq_seleccionado = atacante.equipo[0].movimientos_equipados.get(nombres_movimientos[0])
-                alerta2= "turno del enemigo"
-                atacante.equipo[0].ejecutar_movimiento(atq_seleccionado, jugador_1.equipo[0])
-            else:
-                atq_seleccionado = atacante.equipo[0].movimientos_equipados.get(nombres_movimientos[1])
-                alerta2= "turno del enemigo"
-                atacante.equipo[0].ejecutar_movimiento(atq_seleccionado, oponente.equipo[0])
-            
-        select_turno = 1 - select_turno
-            
+                
     print("---------------------------")
     if jugador_1.en_partida == False:
         print("MORISTE COLEGA")
