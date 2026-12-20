@@ -130,9 +130,9 @@ muñeco_de_pruebas.nombre = ("muñeco_de_pruebas")
 #-----------------------------------------------------------------------------------------
 #Objetos de la clase jugador
 #-----------------------------------------------------------------------------------------    
-jugador_1 = Jugador(nombre=("Yulieth"), entidades_equip=[gato_fantasma], tipo=("natural"))
+jugador_1 = Jugador(nombre=("Yulieth"), entidades_equip=[gato_fantasma, muñeco_de_pruebas], tipo=("natural"))
 
-computador = Jugador(nombre=("CPU_1"), entidades_equip=[muñeco_de_pruebas], tipo=("artificial"))
+computador = Jugador(nombre=("CPU_1"), entidades_equip=[muñeco_de_pruebas, muñeco_de_pruebas, muñeco_de_pruebas], tipo=("artificial"))
 #-----------------------------------------------------------------------------------------
 
 # Ciclo while que simula de manera temporal el juego con la condicion de la vida de la entidad.

@@ -1,8 +1,10 @@
 import questionary
+from rich import box
 from rich.console import Console 
 from rich.panel import Panel
 from rich.theme import Theme
 from rich.columns import Columns
+from rich.table import Table
 import random
 import time
 
@@ -12,6 +14,7 @@ tema_dracula = Theme ({
     "exito": "bold #50fa7b",       # Verde menta
     "alerta": "#ffb86c",           # Naranja pastel
     "error": "bold #ff5555",       # Rojo coral
+    "acento": "#f5c2e7",          # Blanco hueso
     "sutil": "italic #6272a4"      # Gris azulado
 })
 
@@ -30,10 +33,23 @@ def mostrar_ataques(ataques):
     respuesta = questionary.select("Usaste", choices=opciones).ask()
     return respuesta
 
+def mostrar_entidades(jugador):
+    stast_enty = []
+    tabla_entidad = Table (border_style="acento", header_style="error", expand=True)
+    
+    entidades = jugador.equipo
+    for enty in entidades:
+        tabla_entidad.add_column(f"{enty.nombre}") 
+        # info.append(enty.salud)
+        info = (f"PH: [info]{barra_de_vida(enty.salud, enty.ph)}\nPES: {enty.estamina}/{enty.pes}[/info]")
+        stast_enty.append(info)
+    tabla_entidad.add_row(*stast_enty)
+    return tabla_entidad
 
 def mostrar_estado_jugadores(jugador_1, jugador_2):
-    jugador1 = Panel(f"[alerta]Entidad: {jugador_1.equipo[0].nombre}[/alerta]\n[info]PH: {barra_de_vida(jugador_1.equipo[0].salud, jugador_1.equipo[0].ph)}\nPES: {jugador_1.equipo[0].estamina}/{jugador_1.equipo[0].pes} [/info]", title=f"[titulo]{jugador_1.nombre_jugador}[/titulo]", border_style="sutil")
-    jugador2 = Panel(f"[alerta]Entidad: {jugador_2.equipo[0].nombre}[/alerta]\n[info]PH: {barra_de_vida(jugador_2.equipo[0].salud, jugador_2.equipo[0].ph)}\nPES: {jugador_2.equipo[0].estamina}/{jugador_2.equipo[0].pes} [/info]", title=f"[titulo]{jugador_2.nombre_jugador}[/titulo]", border_style="sutil")
+        
+    jugador1 = Panel(mostrar_entidades(jugador_1), title=f"[titulo]{jugador_1.nombre_jugador}[/titulo]", border_style="sutil")
+    jugador2 = Panel(mostrar_entidades(jugador_2), title=f"[titulo]{jugador_2.nombre_jugador}[/titulo]", border_style="sutil")
 
     console.print(Columns([jugador1, jugador2], equal=True))
     
