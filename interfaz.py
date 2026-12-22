@@ -39,7 +39,7 @@ def mostrar_entidades(jugador):
     
     entidades = jugador.equipo
     for enty in entidades:
-        tabla_entidad.add_column(f"{enty.nombre}") 
+        tabla_entidad.add_column(f"{enty.seudonimo}") 
         # info.append(enty.salud)
         info = (f"PH: [info]{barra_de_vida(enty.salud, enty.ph)}\nPES: {enty.estamina}/{enty.pes}[/info]")
         stast_enty.append(info)
