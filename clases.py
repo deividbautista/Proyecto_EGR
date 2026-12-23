@@ -19,7 +19,6 @@ class Jugador:
                 id_enty.id_entidad = self.nombre_jugador + str(i)
                 i = i + 1
         
-    
     @property    
     def en_partida (self): 
         vidas = len(self.equipo)
@@ -33,10 +32,9 @@ class Entidad:
     def __init__(self, id_entidad, ph, ps, pf, pm, pve, pes, set_ataques ):
         self.nombre = ''
         self.id_entidad = id_entidad
-        self.salud = ph
         # point healt, puntos de salud maximos
         self.ph = ph
-        self.cordura = ps
+        
         # points sanity, puntos de cordura maximos
         self.ps = ps
         # points force, puntos de fuerza/daño
@@ -45,14 +43,30 @@ class Entidad:
         self.pm = pm
         # puntos de velocidad
         self.pve = pve
-        self.estamina = pes
+
         # puntos de estamina maxima 
         self.pes = pes
         #experimentando con los movimientos
         self.set_ataques = set_ataques
     #-----------------------------------------------------------------------------------------
+    
+    # Metodo que consulta los datos (atributos de la entidad), con un formato legible en desarrollo.      
+    def __str__(self):
+        return f"{self.nombre}\n ---------\n PH: {self.salud}/{self.ph}\n PS: {self.cordura}/{self.ps}\n PF: {self.pf}\n PM: {self.pm}\n PVE: {self.pve}\n PES: {self.estamina}/{self.pes}\n ---------\n {self.set_ataques.keys()}" 
+
+class EntidadJugador:
+    def __init__(self, id_entidad_jugador, especie, seudonimo, ataques_equipados):
         
-    # Metodo para recibir y coptar el daño, utiliza la palabra clave isdigit parqa verificar que se 
+        self.id = id_entidad_jugador
+        self.especie = especie
+        self.seudonimo = seudonimo
+        self.ataques_equipados = ataques_equipados
+        # stats variables
+        self.salud = especie.ph
+        self.cordura = especie.ps
+        self.estamina = especie.pes
+        
+        # Metodo para recibir y coptar el daño, utiliza la palabra clave isdigit parqa verificar que se 
     # este recibiendo un dato valido, osea un int si cumple la condicional procesa el daño, si no 
     # devuelve un mensaje de error, en desarrollo...
     def recibir_dano(self, dano_calculado):
@@ -74,11 +88,11 @@ class Entidad:
     #----------------------------------------------------------------------------------------
     
     def curar(self, cant_curacion):
-        self.salud = min(self.ph, self.salud + cant_curacion)
+        self.salud = min(self.especie.ph, self.salud + cant_curacion)
     #---------------------------------------------------------------------------------------- 
     
     def restaurar_pes(self, cant_pes):
-        self.estamina = min(self.pes, self.estamina + cant_pes)
+        self.estamina = min(self.especie.pes, self.estamina + cant_pes)
     #---------------------------------------------------------------------------------------- 
     
     def ejecutar_movimiento(self, movimiento, objetivo):
@@ -86,9 +100,9 @@ class Entidad:
         est = int(movimiento.get("estamina"))
         cant = int(movimiento.get("cant"))
         
-        if self.uso_estamina(est):
+        if self.uso_estamina(est) and self.verificar_vida:
             if movimiento.get("tipo") == "DF":
-                fuerza = self.pf
+                fuerza = self.especie.pf
                 dano_calculado =int (fuerza * cant/100)
                 objetivo.recibir_dano(dano_calculado)
                 # log de prueba para registrar el daño
@@ -110,27 +124,12 @@ class Entidad:
     @property
     def verificar_vida(self):
         return self.salud > 0
-    #-----------------------------------------------------------------------------------------
-    
-    # Metodo que consulta los datos (atributos de la entidad), con un formato legible en desarrollo.      
-    def __str__(self):
-        return f"{self.nombre}\n ---------\n PH: {self.salud}/{self.ph}\n PS: {self.cordura}/{self.ps}\n PF: {self.pf}\n PM: {self.pm}\n PVE: {self.pve}\n PES: {self.estamina}/{self.pes}\n ---------\n {self.set_ataques.keys()}" 
-
-class EntidadJugador:
-    def __init__(self, id_entidad_jugador, especie, seudonimo, ataques_equipados):
-        
-        self.id = id_entidad_jugador
-        self.especie = especie
-        self.seudonimo = seudonimo
-        self.ataques_equipados = ataques_equipados
         
     def __getattr__(self, atributo):
         return getattr(self.especie, atributo)
     
     def __str__(self):
         return f"{self.seudonimo}\n{self.especie.salud}"
-        
-        
         
         
 
@@ -176,7 +175,6 @@ computador.equipo = ([
 def jugando(jugador_1, jugador_2):
     
     alertas = ""
-     
     turnos =[jugador_1, jugador_2]
     select_turno = random.choice([0,1])
     
@@ -190,12 +188,9 @@ def jugando(jugador_1, jugador_2):
             atacante = turnos[select_turno]
             oponente = turnos[1-select_turno]
             
-            # print(estado_combate)
-            
+            # print(estado_combate)      
             if turnos[select_turno].tipo == "natural":
-                
                 ## pendiente el sistema de combate desarrollar que el menu tambien seleccione el objetivo al cual quiere realizar su ataque
-                
                 movimiento_en_turno = interfaz.mostrar_ataques(atacante.equipo[0].ataques_equipados)
                     
                 # # designamos la variable movimiento en turno sea igual al valor numerico del select, osea la posicion del argumento que se utiliza dentro de la lista de los ataques para indicar su nombre
@@ -211,10 +206,8 @@ def jugando(jugador_1, jugador_2):
                     alertas = ("Estamina insuficiente...")
                 elif alertas != False:
                     # Alterna los turnos 
-                    select_turno = 1 - select_turno
-                
-                
-                
+                    select_turno = 1 - select_turno                
+            # Elif diseñado para ejecutar una pequeña y temporal inteligencia aritificial que ejecute un ataque :3  
             elif turnos[select_turno].tipo == "artificial":
                 interfaz.pausa_activa()
                 nombres_movimientos = list(atacante.equipo[0].ataques_equipados.keys())
@@ -229,13 +222,11 @@ def jugando(jugador_1, jugador_2):
                 # Alterna los turnos 
                 select_turno = 1 - select_turno
             
-                
     print("---------------------------")
     if jugador_1.en_partida == False:
         print("MORISTE COLEGA")
     elif jugador_2.en_partida == False:
         print(f"ASESINASTE A: {jugador_2.equipo[0].nombre}")
-        
     print("TERMINO LA PARTIDA")
     
 # jugador_1.en_partida

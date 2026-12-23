@@ -20,10 +20,12 @@ tema_dracula = Theme ({
 
 console = Console(theme=tema_dracula)
 
+# Apartado para diseñar la barra interactiva de vida
 def barra_de_vida(actual, maxima, longitud=20):
     relleno = round(longitud * actual / maxima)
     return "█" * relleno + "░" * (longitud - relleno)
 
+# Funcion que resuelve el mostrar los ataques por medio de un menu y capturar el valor que el usuario desea
 def mostrar_ataques(ataques):
     # mostrar ataques en menu
     opciones = []
@@ -33,16 +35,19 @@ def mostrar_ataques(ataques):
     respuesta = questionary.select("Usaste", choices=opciones).ask()
     return respuesta
 
+# Funcion diseñada para construir la table que englobe todas las criaturas equipadas del combatiente
 def mostrar_entidades(jugador):
     stast_enty = []
     tabla_entidad = Table (border_style="acento", header_style="error", expand=True)
     
     entidades = jugador.equipo
     for enty in entidades:
-        tabla_entidad.add_column(f"{enty.seudonimo}") 
-        # info.append(enty.salud)
-        info = (f"PH: [info]{barra_de_vida(enty.salud, enty.ph)}\nPES: {enty.estamina}/{enty.pes}[/info]")
-        stast_enty.append(info)
+        if enty.verificar_vida :
+            tabla_entidad.add_column(f"{enty.seudonimo}") 
+            # info.append(enty.salud)
+            info = (f"PH: [info]{barra_de_vida(enty.salud, enty.ph)}\nPES: {enty.estamina}/{enty.pes}[/info]")
+            stast_enty.append(info)
+            
     tabla_entidad.add_row(*stast_enty)
     return tabla_entidad
 
