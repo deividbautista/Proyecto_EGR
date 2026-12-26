@@ -1,5 +1,4 @@
 import questionary
-from rich import box
 from rich.console import Console 
 from rich.panel import Panel
 from rich.theme import Theme
@@ -25,15 +24,35 @@ def barra_de_vida(actual, maxima, longitud=20):
     relleno = round(longitud * actual / maxima)
     return "█" * relleno + "░" * (longitud - relleno)
 
-# Funcion que resuelve el mostrar los ataques por medio de un menu y capturar el valor que el usuario desea
-def mostrar_ataques(ataques):
+# Subfuncion que resuelve el mostrar los ataques por medio de un menu y capturar el valor que el usuario desea
+def _seleccionar_ataques(ataques):
     # mostrar ataques en menu
     opciones = []
     for nombre, info in ataques.items():
-        opciones.append(questionary.Choice(f"{nombre} : {info["tipo"]} : {info["cant"]}% / gasta {info["estamina"]} PES", value=nombre))
+        opciones.append(questionary.Choice(f"{nombre} : {info["tipo"]} : {info["cant"]}% / gasta {info["estamina"]} PES", value=(nombre, info["tipo"])))
 
-    respuesta = questionary.select("Usaste", choices=opciones).ask()
+    respuesta = questionary.select("Selecciona tu ataque", choices=opciones).ask()
     return respuesta
+# Subfuncion que resuelve el mostrar los objetivos por medio de un menu y capturar el valor que el usuario desea
+def _seleccionar_objetivo(objetivos):
+    opciones = []
+    for objetivo in objetivos:
+        opciones.append(questionary.Choice(f"Seudonimo: {objetivo.seudonimo} | PH:{objetivo.salud}/{objetivo.ph}", value=objetivo.id))
+    opciones.append(questionary.Choice("← Volver", value="volver"))
+    
+    respuesta = questionary.select("Escoje tu objetivo", choices=opciones).ask()
+    return respuesta
+
+def seleccion_general_combate(ataques, objetivos):
+    while True:
+        ataque_sele, tipo_ataque = _seleccionar_ataques(ataques)
+        if tipo_ataque == "Rep_Vida" or tipo_ataque == "Rep_Estamina":
+            return ataque_sele, None
+        
+        objetivo_sele = _seleccionar_objetivo(objetivos)
+        if objetivo_sele == "volver":
+            continue
+        return ataque_sele, objetivo_sele
 
 # Funcion diseñada para construir la table que englobe todas las criaturas equipadas del combatiente
 def mostrar_entidades(jugador):
@@ -62,7 +81,7 @@ def dibujar_pantalla(jugador_1, jugador_2, alertas):
     console.clear()
     mostrar_estado_jugadores(jugador_1, jugador_2)
     console.rule(alertas, align="left")
-    print("")
+    console.print()
 
 def pantalla_completa():
     return console.screen(hide_cursor=False)

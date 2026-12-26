@@ -160,14 +160,14 @@ muñeco_de_pruebas.nombre = ("muñeco_de_pruebas")
 #-----------------------------------------------------------------------------------------    
 jugador_1 = Jugador(nombre=("Yulieth"), tipo=("natural"))
 jugador_1.equipo = ([
-    EntidadJugador(id_entidad_jugador=(1), especie=(gato_fantasma), seudonimo=("curri"), ataques_equipados= gato_fantasma.set_ataques)
+    EntidadJugador(id_entidad_jugador=(0), especie=(gato_fantasma), seudonimo=("curri"), ataques_equipados= gato_fantasma.set_ataques)
 ])
 
 computador = Jugador(nombre=("CPU_1"), tipo=("artificial"))
 computador.equipo = ([
-    EntidadJugador(id_entidad_jugador=(1), especie=(muñeco_de_pruebas), seudonimo=("muñeco_1"), ataques_equipados= gato_fantasma.set_ataques),
-    EntidadJugador(id_entidad_jugador=(2), especie=(muñeco_de_pruebas), seudonimo=("muñeco_2"), ataques_equipados= gato_fantasma.set_ataques),
-    EntidadJugador(id_entidad_jugador=(3), especie=(muñeco_de_pruebas), seudonimo=("muñeco_3"), ataques_equipados= gato_fantasma.set_ataques)
+    EntidadJugador(id_entidad_jugador=(0), especie=(muñeco_de_pruebas), seudonimo=("muñeco_1"), ataques_equipados= gato_fantasma.set_ataques),
+    EntidadJugador(id_entidad_jugador=(1), especie=(muñeco_de_pruebas), seudonimo=("muñeco_2"), ataques_equipados= gato_fantasma.set_ataques),
+    EntidadJugador(id_entidad_jugador=(2), especie=(muñeco_de_pruebas), seudonimo=("muñeco_3"), ataques_equipados= gato_fantasma.set_ataques)
 ])
 #-----------------------------------------------------------------------------------------
 
@@ -191,16 +191,20 @@ def jugando(jugador_1, jugador_2):
             # print(estado_combate)      
             if turnos[select_turno].tipo == "natural":
                 ## pendiente el sistema de combate desarrollar que el menu tambien seleccione el objetivo al cual quiere realizar su ataque
-                movimiento_en_turno = interfaz.mostrar_ataques(atacante.equipo[0].ataques_equipados)
+                movimiento_en_turno, objetivo_seleccionado = interfaz.seleccion_general_combate(atacante.equipo[0].ataques_equipados, oponente.equipo)
                     
                 # # designamos la variable movimiento en turno sea igual al valor numerico del select, osea la posicion del argumento que se utiliza dentro de la lista de los ataques para indicar su nombre
                 # movimiento_en_turno = nombres_movimientos[select]
                 atq_seleccionado = atacante.equipo[0].ataques_equipados.get(movimiento_en_turno)
                 
+                if objetivo_seleccionado == None:
+                    obj_seleccionado = 0
+                else:
+                    obj_seleccionado = oponente.equipo[objetivo_seleccionado]
                 ## las alertas deberian manejarse solo con los estados o en cuyo caso con las cantidades de daño calculado para pode rhacer alertas personalizadas
                 ## queda PENDIENTE
                 # finalmente en la siguiente linea de codigo, llamamos tanto el metodo de ejecutar movimiento como guardamos lo que retorna este metodo en las alertas para imprimirlas en pantalla
-                alertas= atacante.equipo[0].ejecutar_movimiento(atq_seleccionado, oponente.equipo[0])
+                alertas= atacante.equipo[0].ejecutar_movimiento(atq_seleccionado, obj_seleccionado)
                 if alertas == False:
                     select_turno = select_turno
                     alertas = ("Estamina insuficiente...")
