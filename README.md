@@ -1,5 +1,5 @@
 ﻿# Proyecto_EGR
-Proyecto enfocado enfocado en desarrollar un sistema de combate de un juego rpg, por terminal utilizando python :).
+Proyecto enfocado en desarrollar un sistema de combate de un juego rpg, por terminal utilizando python :).
 
 ## Requisitos previos
 * Python [python](https://www.python.org/downloads/)
