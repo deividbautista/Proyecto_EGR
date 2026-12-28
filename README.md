@@ -22,3 +22,5 @@ pip install requeriments.txt
 # Para correr el proyecto
 python clases.py
 ```
+## Estado actual.
+![](src/img/img1.png)
