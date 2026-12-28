@@ -8,7 +8,7 @@ Proyecto enfocado en desarrollar un sistema de combate de un juego rpg, por term
 
 ```sh
 # clonar repositorio
-[https://github.com/deividbautista/S.T.P_Project.git]
+[https://github.com/deividbautista/Proyecto_EGR]
 ```
 ```sh
 # Otorgar permisos a windows en caso de ser solicitados por el entorno virtual
